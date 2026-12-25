@@ -4,6 +4,7 @@ const session = require("express-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const path = require("path");
+const crypto = require("crypto");
 const { Pool } = require("pg");
 
 const app = express();
@@ -24,12 +25,11 @@ const pool = new Pool({
   connectionTimeoutMillis: 10000
 });
 
-pool.on("error", (err) => {
+pool.on("error", err => {
   console.error("Erro inesperado no banco:", err.message);
 });
 
 app.set("trust proxy", 1);
-
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: "30kb" }));
 
@@ -66,6 +66,33 @@ function adminOnly(req, res, next) {
   return res.status(401).json({ error: "Acesso não autorizado." });
 }
 
+function hashDevice(deviceId) {
+  return crypto.createHash("sha256").update(deviceId).digest("hex");
+}
+
+// VERIFICAR SE O NAVEGADOR JÁ ENVIOU
+app.get("/api/dispositivo/status", async (req, res) => {
+  try {
+    const deviceId = String(req.query.deviceId || "");
+
+    if (!/^[a-f0-9]{64}$/i.test(deviceId)) {
+      return res.status(400).json({ error: "Identificador inválido." });
+    }
+
+    const result = await pool.query(
+      `SELECT device_hash
+       FROM dispositivo_bloqueios
+       WHERE device_hash = $1`,
+      [hashDevice(deviceId)]
+    );
+
+    res.json({ jaEnviado: result.rowCount > 0 });
+  } catch (err) {
+    console.error("Erro ao verificar dispositivo:", err.message);
+    res.status(500).json({ error: "Erro ao verificar dispositivo." });
+  }
+});
+
 // STATUS PÚBLICO DO RECRUTAMENTO
 app.get("/api/recrutamento/status", async (req, res) => {
   try {
@@ -73,9 +100,7 @@ app.get("/api/recrutamento/status", async (req, res) => {
       "SELECT aberto FROM configuracoes WHERE id = 1"
     );
 
-    res.json({
-      aberto: result.rows[0]?.aberto ?? true
-    });
+    res.json({ aberto: result.rows[0]?.aberto ?? true });
   } catch (err) {
     console.error("Erro ao consultar recrutamento:", err.message);
     res.status(500).json({
@@ -84,21 +109,17 @@ app.get("/api/recrutamento/status", async (req, res) => {
   }
 });
 
-// STATUS DO RECRUTAMENTO NO PAINEL ADMIN
+// STATUS DO RECRUTAMENTO NO ADMIN
 app.get("/api/admin/recrutamento", adminOnly, async (req, res) => {
   try {
     const result = await pool.query(
       "SELECT aberto FROM configuracoes WHERE id = 1"
     );
 
-    res.json({
-      aberto: result.rows[0]?.aberto ?? true
-    });
+    res.json({ aberto: result.rows[0]?.aberto ?? true });
   } catch (err) {
     console.error("Erro ao consultar configuração:", err.message);
-    res.status(500).json({
-      error: "Erro ao consultar configuração."
-    });
+    res.status(500).json({ error: "Erro ao consultar configuração." });
   }
 });
 
@@ -136,8 +157,19 @@ app.patch("/api/admin/recrutamento", adminOnly, async (req, res) => {
 
 // ENVIO DAS INSCRIÇÕES
 app.post("/api/inscricoes", submitLimiter, async (req, res) => {
+  const client = await pool.connect();
+  let transactionStarted = false;
+
   try {
-    const status = await pool.query(
+    const deviceId = String(req.body.deviceId || "");
+
+    if (!/^[a-f0-9]{64}$/i.test(deviceId)) {
+      return res.status(400).json({
+        error: "Não foi possível identificar este navegador. Atualize a página."
+      });
+    }
+
+    const status = await client.query(
       "SELECT aberto FROM configuracoes WHERE id = 1"
     );
 
@@ -183,6 +215,54 @@ app.post("/api/inscricoes", submitLimiter, async (req, res) => {
       });
     }
 
+    await client.query("BEGIN");
+    transactionStarted = true;
+
+    // EVITA ENVIOS SIMULTÂNEOS DUPLICADOS
+    await client.query(
+      "SELECT pg_advisory_xact_lock($1)",
+      [724193]
+    );
+
+    // VERIFICA SE ROBLOX OU DISCORD JÁ FORAM UTILIZADOS
+    const duplicada = await client.query(
+      `SELECT id
+       FROM inscricoes
+       WHERE LOWER(TRIM(dados->>'roblox')) = LOWER(TRIM($1))
+          OR LOWER(TRIM(dados->>'discord')) = LOWER(TRIM($2))
+       LIMIT 1`,
+      [data.roblox, data.discord]
+    );
+
+    if (duplicada.rowCount > 0) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(409).json({
+        error: "FORMULÁRIO JÁ ENVIADO."
+      });
+    }
+
+    const deviceHash = hashDevice(deviceId);
+
+    // REGISTRA O NAVEGADOR UMA ÚNICA VEZ
+    const deviceResult = await client.query(
+      `INSERT INTO dispositivo_bloqueios (device_hash)
+       VALUES ($1)
+       ON CONFLICT (device_hash) DO NOTHING
+       RETURNING device_hash`,
+      [deviceHash]
+    );
+
+    if (deviceResult.rowCount === 0) {
+      await client.query("ROLLBACK");
+      transactionStarted = false;
+
+      return res.status(409).json({
+        error: "FORMULÁRIO JÁ ENVIADO."
+      });
+    }
+
     const application = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       ...data,
@@ -190,7 +270,7 @@ app.post("/api/inscricoes", submitLimiter, async (req, res) => {
       createdAt: new Date().toISOString()
     };
 
-    await pool.query(
+    await client.query(
       `INSERT INTO inscricoes (id, dados, status, created_at)
        VALUES ($1, $2, $3, $4)`,
       [
@@ -201,6 +281,10 @@ app.post("/api/inscricoes", submitLimiter, async (req, res) => {
       ]
     );
 
+    await client.query("COMMIT");
+    transactionStarted = false;
+
+    // ENVIO PARA O DISCORD
     const webhook = process.env.DISCORD_WEBHOOK_URL;
 
     if (webhook) {
@@ -259,10 +343,17 @@ app.post("/api/inscricoes", submitLimiter, async (req, res) => {
     });
 
   } catch (err) {
+    if (transactionStarted) {
+      await client.query("ROLLBACK").catch(() => {});
+    }
+
     console.error("Erro ao salvar inscrição:", err.message);
+
     res.status(500).json({
       error: "Não foi possível salvar sua inscrição."
     });
+  } finally {
+    client.release();
   }
 });
 
@@ -302,7 +393,6 @@ app.get("/api/admin/inscricoes", adminOnly, async (req, res) => {
     }));
 
     res.json(applications);
-
   } catch (err) {
     console.error("Erro ao buscar inscrições:", err.message);
     res.status(500).json({ error: "Erro ao carregar inscrições." });
@@ -340,7 +430,6 @@ app.patch("/api/admin/inscricoes/:id", adminOnly, async (req, res) => {
     }
 
     res.json({ ok: true });
-
   } catch (err) {
     console.error("Erro ao atualizar inscrição:", err.message);
     res.status(500).json({ error: "Erro ao atualizar inscrição." });
@@ -367,6 +456,13 @@ async function startServer() {
     CREATE TABLE IF NOT EXISTS configuracoes (
       id INTEGER PRIMARY KEY,
       aberto BOOLEAN NOT NULL DEFAULT TRUE
+    )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS dispositivo_bloqueios (
+      device_hash TEXT PRIMARY KEY,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `);
 
