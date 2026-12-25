@@ -4,6 +4,9 @@ const message = document.getElementById("formMessage");
 const menuToggle = document.getElementById("menuToggle");
 const nav = document.getElementById("nav");
 
+let pages = [];
+let resetSteps = null;
+
 // MENU
 if (menuToggle && nav) {
   menuToggle.addEventListener("click", () => {
@@ -77,33 +80,28 @@ if (form) {
 
   original.forEach(element => {
     if (element.classList.contains("form-intro")) {
-      group = [];
+      group = [element];
       groups.push(group);
+    } else if (
+      group &&
+      element.classList.contains("form-grid")
+    ) {
       group.push(element);
-    } else if (group && element.classList.contains("form-grid")) {
-      group.push(element);
+      group = null;
     }
   });
 
   const consent = form.querySelector(".consent");
   const submit = form.querySelector(".submit-btn");
 
-  const pages = groups.map(elements => {
+  pages = groups.map(elements => {
     const page = document.createElement("section");
     page.className = "form-step";
 
+    // Move os elementos para a etapa sem apagá-los.
     elements.forEach(element => page.appendChild(element));
 
     return page;
-  });
-
-  original.forEach(element => {
-    if (
-      element.classList.contains("form-intro") ||
-      element.classList.contains("form-grid")
-    ) {
-      element.remove();
-    }
   });
 
   if (pages.length) {
@@ -116,6 +114,7 @@ if (form) {
       form.insertBefore(page, message || null);
     });
 
+    // PROGRESSO
     const progress = document.createElement("div");
     progress.className = "step-progress";
 
@@ -128,10 +127,13 @@ if (form) {
         <span id="stepBar"></span>
       </div>
       <div class="step-dots">
-        ${pages.map((_, i) => `<span class="step-dot">${i + 1}</span>`).join("")}
+        ${pages.map((_, i) =>
+          `<span class="step-dot">${i + 1}</span>`
+        ).join("")}
       </div>
     `;
 
+    // NAVEGAÇÃO
     const navigation = document.createElement("div");
     navigation.className = "step-navigation";
 
@@ -163,7 +165,9 @@ if (form) {
         page.hidden = i !== index;
       });
 
-      const value = Math.round(((index + 1) / pages.length) * 100);
+      const value = Math.round(
+        ((index + 1) / pages.length) * 100
+      );
 
       label.textContent = `ETAPA ${index + 1} DE ${pages.length}`;
       percent.textContent = `${value}%`;
@@ -176,6 +180,8 @@ if (form) {
       back.hidden = index === 0;
       next.hidden = index === pages.length - 1;
     }
+
+    resetSteps = () => showPage(0);
 
     function validatePage() {
       const fields = pages[current].querySelectorAll(
@@ -197,6 +203,7 @@ if (form) {
       if (!validatePage()) return;
 
       showPage(current + 1);
+
       pages[current].scrollIntoView({
         behavior: "smooth",
         block: "start"
@@ -205,6 +212,7 @@ if (form) {
 
     back.addEventListener("click", () => {
       showPage(current - 1);
+
       pages[current].scrollIntoView({
         behavior: "smooth",
         block: "start"
@@ -228,19 +236,25 @@ if (form) {
     const button = form.querySelector(".submit-btn");
     if (button) button.disabled = true;
 
-    const data = Object.fromEntries(new FormData(form).entries());
+    const data = Object.fromEntries(
+      new FormData(form).entries()
+    );
 
     try {
       const response = await fetch("/api/inscricoes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(data)
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Não foi possível enviar.");
+        throw new Error(
+          result.error || "Não foi possível enviar."
+        );
       }
 
       if (message) {
@@ -251,12 +265,13 @@ if (form) {
 
       form.reset();
 
-      if (pages.length) showPage(0);
+      if (resetSteps) resetSteps();
 
     } catch (error) {
       if (message) {
         message.classList.add("error");
-        message.textContent = error.message || "Erro ao enviar.";
+        message.textContent =
+          error.message || "Erro ao enviar.";
       }
     } finally {
       if (button) button.disabled = false;
