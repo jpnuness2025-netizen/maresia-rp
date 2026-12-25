@@ -21,7 +21,6 @@
 }
 
 * {box-sizing:border-box}
-
 html {scroll-behavior:smooth}
 
 body {
@@ -187,6 +186,12 @@ input::placeholder {color:#777}
   transform:translateY(-1px);
 }
 
+.btn:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+}
+
 .btn.secondary {
   background:#202124;
   color:#eee;
@@ -235,6 +240,99 @@ input::placeholder {color:#777}
 }
 
 .hidden {display:none!important}
+
+/* CONTROLE DO RECRUTAMENTO */
+
+.recruitment-panel {
+  position:relative;
+  overflow:hidden;
+  border-color:rgba(245,196,0,.28);
+}
+
+.recruitment-panel:before {
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  right:-65px;
+  top:-90px;
+  border-radius:50%;
+  background:rgba(245,196,0,.06);
+  pointer-events:none;
+}
+
+.recruitment-content {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:25px;
+  position:relative;
+}
+
+.recruitment-info {min-width:0}
+
+.recruitment-info h2 {
+  margin:8px 0;
+  font-size:21px;
+}
+
+.recruitment-info p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+  margin:0;
+}
+
+.recruitment-status {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  border-radius:30px;
+  padding:8px 13px;
+  font-size:10px;
+  font-weight:1000;
+  letter-spacing:1px;
+  margin-top:12px;
+  background:#252525;
+  color:#ddd;
+}
+
+.recruitment-status:before {
+  content:"";
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.recruitment-status.open {
+  background:rgba(36,153,86,.13);
+  color:#72e6a0;
+}
+
+.recruitment-status.closed {
+  background:rgba(255,75,75,.12);
+  color:#ff8585;
+}
+
+.recruitment-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+
+.recruitment-actions .btn {min-width:175px}
+
+.recruitment-message {
+  font-size:11px;
+  line-height:1.5;
+  margin-top:13px;
+  color:var(--muted);
+}
+
+.recruitment-message.success {color:#72e6a0}
+.recruitment-message.error {color:#ff8585}
 
 /* ESTATÍSTICAS */
 
@@ -503,6 +601,12 @@ input::placeholder {color:#777}
   .panel {padding:19px}
   .admin-wrap {padding-top:32px}
   .login-box {margin:35px auto}
+  .recruitment-content {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .recruitment-actions {width:100%}
+  .recruitment-actions .btn {width:100%}
 }
 
 @media(max-width:420px) {
@@ -551,6 +655,39 @@ input::placeholder {color:#777}
   </section>
 
   <section id="dashboard" class="hidden">
+
+    <!-- CONTROLE DE ABERTURA E FECHAMENTO -->
+
+    <section class="panel recruitment-panel">
+      <div class="recruitment-content">
+
+        <div class="recruitment-info">
+          <div class="eyebrow">CONTROLE DE INSCRIÇÕES</div>
+          <h2>Gerenciamento do recrutamento</h2>
+          <p>Controle quando os candidatos podem enviar novas inscrições pelo site.</p>
+
+          <div id="recruitmentStatus" class="recruitment-status">
+            CARREGANDO STATUS...
+          </div>
+
+          <p id="recruitmentMessage" class="recruitment-message">
+            Consultando configuração do recrutamento...
+          </p>
+        </div>
+
+        <div class="recruitment-actions">
+          <button
+            type="button"
+            class="btn"
+            id="toggleRecruitment"
+            disabled
+          >
+            CARREGANDO...
+          </button>
+        </div>
+
+      </div>
+    </section>
 
     <div class="stats">
       <div class="stat red">
@@ -618,7 +755,12 @@ const list = document.getElementById("applications");
 const search = document.getElementById("search");
 const filter = document.getElementById("filter");
 
+const recruitmentStatus = document.getElementById("recruitmentStatus");
+const recruitmentMessage = document.getElementById("recruitmentMessage");
+const toggleRecruitment = document.getElementById("toggleRecruitment");
+
 let applications = [];
+let recruitmentOpen = null;
 
 const labels = {
   nome:"Nome completo",
@@ -646,6 +788,115 @@ function makeElement(tag, className, content) {
   if (content !== undefined) el.textContent = content;
   return el;
 }
+
+/* CONTROLE DO RECRUTAMENTO */
+
+function showRecruitmentMessage(message, type = "") {
+  recruitmentMessage.textContent = message;
+  recruitmentMessage.className = "recruitment-message" + (type ? " " + type : "");
+}
+
+function updateRecruitmentDisplay() {
+  if (recruitmentOpen === null) {
+    recruitmentStatus.textContent = "STATUS INDISPONÍVEL";
+    recruitmentStatus.className = "recruitment-status";
+    toggleRecruitment.textContent = "TENTAR NOVAMENTE";
+    toggleRecruitment.disabled = false;
+    return;
+  }
+
+  if (recruitmentOpen) {
+    recruitmentStatus.textContent = "RECRUTAMENTO ABERTO";
+    recruitmentStatus.className = "recruitment-status open";
+    toggleRecruitment.textContent = "FECHAR RECRUTAMENTO";
+    toggleRecruitment.className = "btn secondary";
+    showRecruitmentMessage("Os candidatos podem enviar suas inscrições normalmente.");
+  } else {
+    recruitmentStatus.textContent = "RECRUTAMENTO FECHADO";
+    recruitmentStatus.className = "recruitment-status closed";
+    toggleRecruitment.textContent = "ABRIR RECRUTAMENTO";
+    toggleRecruitment.className = "btn";
+    showRecruitmentMessage("O formulário está fechado e não recebe novas inscrições.");
+  }
+
+  toggleRecruitment.disabled = false;
+}
+
+async function loadRecruitmentStatus() {
+  toggleRecruitment.disabled = true;
+  toggleRecruitment.textContent = "CARREGANDO...";
+
+  try {
+    const response = await fetch("/api/admin/recrutamento");
+
+    if (response.status === 401) {
+      throw new Error("Sua sessão expirou. Entre novamente.");
+    }
+
+    if (!response.ok) {
+      throw new Error("Não foi possível consultar o recrutamento.");
+    }
+
+    const data = await response.json();
+
+    recruitmentOpen = data.aberto === true;
+    updateRecruitmentDisplay();
+
+  } catch (error) {
+    recruitmentOpen = null;
+    updateRecruitmentDisplay();
+    showRecruitmentMessage(error.message, "error");
+  }
+}
+
+toggleRecruitment.addEventListener("click", async () => {
+  if (recruitmentOpen === null) {
+    await loadRecruitmentStatus();
+    return;
+  }
+
+  const nextState = !recruitmentOpen;
+
+  const confirmation = nextState
+    ? "Deseja realmente ABRIR o recrutamento? Os candidatos poderão enviar inscrições."
+    : "Deseja realmente FECHAR o recrutamento? O formulário deixará de receber novas inscrições.";
+
+  if (!confirm(confirmation)) return;
+
+  toggleRecruitment.disabled = true;
+  toggleRecruitment.textContent = "SALVANDO...";
+  showRecruitmentMessage("Atualizando configuração...");
+
+  try {
+    const response = await fetch("/api/admin/recrutamento", {
+      method:"PATCH",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({aberto:nextState})
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Não foi possível alterar o recrutamento.");
+    }
+
+    recruitmentOpen = data.aberto === true;
+    updateRecruitmentDisplay();
+
+    showRecruitmentMessage(
+      recruitmentOpen
+        ? "Recrutamento aberto com sucesso! O formulário já pode receber inscrições."
+        : "Recrutamento fechado com sucesso! Novas inscrições foram bloqueadas.",
+      "success"
+    );
+
+  } catch (error) {
+    showRecruitmentMessage(error.message, "error");
+    await loadRecruitmentStatus();
+  }
+});
+
+/* INDICADOR EXPERIMENTAL DE TEXTO */
 
 function aiAnalysis(item) {
   const keys = [
@@ -882,7 +1133,11 @@ async function loadApplications() {
 
   updateStats();
   renderApplications();
+
+  await loadRecruitmentStatus();
 }
+
+/* LOGIN */
 
 document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -911,18 +1166,25 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
   }
 });
 
+/* SAIR DA CONTA */
+
 document.getElementById("logout").addEventListener("click", async () => {
   await fetch("/api/admin/logout", {method:"POST"});
 
   applications = [];
+  recruitmentOpen = null;
 
   dashboard.classList.add("hidden");
   loginBox.classList.remove("hidden");
   document.getElementById("password").value = "";
 });
 
+/* PESQUISA E FILTROS */
+
 search.addEventListener("input", renderApplications);
 filter.addEventListener("change", renderApplications);
+
+/* VERIFICAÇÃO INICIAL */
 
 loadApplications().catch(() => {
   loginBox.classList.remove("hidden");
