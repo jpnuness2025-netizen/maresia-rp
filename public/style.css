@@ -153,18 +153,34 @@ nav a:hover {
   align-items: center;
   overflow: hidden;
   background-color: #111;
-  background-image: url('/bg1.jpg');
+  background-image: none;
   background-position: center 43%;
   background-size: cover;
   background-repeat: no-repeat;
   border-bottom: 3px solid var(--yellow);
-  transition: background-image .8s ease;
+}
+
+.hero-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-position: center 43%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease-in-out;
+  pointer-events: none;
+}
+
+.hero-background.active {
+  opacity: 1;
 }
 
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
     linear-gradient(90deg, #050608f5 0%, #08090bd9 40%, #08090b45 100%),
     linear-gradient(0deg, #08090b 0%, transparent 40%);
@@ -173,7 +189,7 @@ nav a:hover {
 
 .hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   margin-left: clamp(24px, 10vw, 160px);
   max-width: 720px;
   padding: 100px 24px;
@@ -239,6 +255,7 @@ nav a:hover {
 
 .hero-mark {
   position: absolute;
+  z-index: 2;
   right: 6%;
   bottom: 34px;
   font-family: 'Barlow Condensed', sans-serif;
@@ -807,6 +824,9 @@ footer > small {
 
   .hero {
     min-height: 570px;
+  }
+
+  .hero-background {
     background-position: 42% center;
   }
 
@@ -843,6 +863,9 @@ footer > small {
 
   .hero {
     min-height: 560px;
+  }
+
+  .hero-background {
     background-position: 38% center;
   }
 
