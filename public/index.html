@@ -8,9 +8,152 @@
 <meta name="description" content="Recrutamento oficial da Staff Maresia RP no Roblox.">
 <title>Recrutamento Staff | Maresia RP</title>
 <link rel="stylesheet" href="/style.css">
+
+<style>
+/* CONTROLE DE VISIBILIDADE */
+body.checking-recruitment .topbar,
+body.checking-recruitment main,
+body.checking-recruitment footer,
+body.recruitment-closed .topbar,
+body.recruitment-closed main,
+body.recruitment-closed footer {
+  display:none !important;
+}
+
+/* TELA DE RECRUTAMENTO FECHADO */
+.recruitment-closed-screen {
+  display:none;
+  min-height:100vh;
+  width:100%;
+  padding:30px 20px;
+  place-items:center;
+  background:
+    radial-gradient(ellipse at 50% 35%,rgba(245,196,0,.10),transparent 55%),
+    #090909;
+  color:#f7f7f7;
+  font-family:Inter,Arial,sans-serif;
+  text-align:center;
+}
+
+.recruitment-closed-screen.visible {
+  display:grid;
+}
+
+.closed-content {
+  width:min(100%,560px);
+  padding:50px 30px;
+  border:1px solid rgba(245,196,0,.22);
+  border-radius:18px;
+  background:linear-gradient(145deg,#171819,#0e0f10);
+  box-shadow:0 25px 80px rgba(0,0,0,.4);
+}
+
+.closed-logo {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  margin-bottom:42px;
+  font-size:19px;
+  font-weight:1000;
+  letter-spacing:3px;
+}
+
+.closed-logo-symbol {
+  display:grid;
+  place-items:center;
+  width:39px;
+  height:39px;
+  border-radius:8px;
+  background:#f5c400;
+  color:#080808;
+  font-size:25px;
+  font-style:italic;
+}
+
+.closed-icon {
+  width:82px;
+  height:82px;
+  margin:0 auto 27px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(245,196,0,.3);
+  border-radius:50%;
+  background:rgba(245,196,0,.07);
+  color:#f5c400;
+}
+
+.closed-icon svg {
+  width:39px;
+  height:39px;
+}
+
+.closed-eyebrow {
+  color:#f5c400;
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:3px;
+  margin-bottom:13px;
+}
+
+.closed-content h1 {
+  margin:0 0 17px;
+  font-size:clamp(27px,6vw,39px);
+  font-weight:1000;
+  letter-spacing:1px;
+  line-height:1.15;
+}
+
+.closed-content p {
+  max-width:410px;
+  margin:0 auto;
+  color:#aaa;
+  font-size:14px;
+  line-height:1.8;
+}
+
+.closed-divider {
+  width:55px;
+  height:3px;
+  margin:28px auto;
+  border-radius:5px;
+  background:#f5c400;
+}
+
+.closed-retry {
+  margin-top:25px;
+  padding:13px 20px;
+  border:1px solid #f5c400;
+  border-radius:8px;
+  background:#f5c400;
+  color:#080808;
+  font-size:11px;
+  font-weight:1000;
+  letter-spacing:1px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.closed-retry:hover {
+  background:#ffe16a;
+  transform:translateY(-2px);
+}
+
+.closed-footer {
+  margin-top:35px;
+  color:#666;
+  font-size:9px;
+  letter-spacing:2px;
+}
+
+@media(max-width:480px) {
+  .closed-content {padding:40px 20px}
+  .closed-content p {font-size:13px}
+}
+</style>
 </head>
 
-<body>
+<body class="checking-recruitment">
 
 <header class="topbar">
   <a class="brand maresia-brand" href="#inicio">
@@ -31,6 +174,48 @@
     ◉ Entrar no Discord
   </a>
 </header>
+
+<!-- TELA EXIBIDA QUANDO O RECRUTAMENTO ESTIVER FECHADO -->
+<section class="recruitment-closed-screen" id="recruitmentClosed">
+  <div class="closed-content">
+
+    <div class="closed-logo">
+      <span class="closed-logo-symbol">M</span>
+      <span>MARESIA RP</span>
+    </div>
+
+    <div class="closed-icon">
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.7"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <rect x="4" y="10" width="16" height="11" rx="2"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+        <path d="M12 14v3"/>
+      </svg>
+    </div>
+
+    <div class="closed-eyebrow">PROCESSO SELETIVO</div>
+
+    <h1 id="closedTitle">RECRUTAMENTO FECHADO</h1>
+
+    <p id="closedDescription">
+      A liderança não está recebendo respostas agora.
+      Volte quando abrir de novo.
+    </p>
+
+    <div class="closed-divider"></div>
+
+    <button class="closed-retry" id="retryRecruitment" type="button">
+      VERIFICAR NOVAMENTE
+    </button>
+
+    <div class="closed-footer">
+      MARESIA ROLEPLAY · ROBLOX
+    </div>
+
+  </div>
+</section>
 
 <main>
 
@@ -295,6 +480,63 @@
 </footer>
 
 <script src="/script.js"></script>
+
+<script>
+const closedScreen = document.getElementById("recruitmentClosed");
+const closedTitle = document.getElementById("closedTitle");
+const closedDescription = document.getElementById("closedDescription");
+const retryButton = document.getElementById("retryRecruitment");
+
+async function checkRecruitmentStatus() {
+  document.body.classList.add("checking-recruitment");
+  document.body.classList.remove("recruitment-closed");
+  closedScreen.classList.remove("visible");
+
+  try {
+    const response = await fetch("/api/recrutamento/status", {
+      cache:"no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Não foi possível consultar o recrutamento.");
+    }
+
+    const data = await response.json();
+
+    if (typeof data.aberto !== "boolean") {
+      throw new Error("O servidor retornou um status inválido.");
+    }
+
+    if (data.aberto === false) {
+      closedTitle.textContent = "RECRUTAMENTO FECHADO";
+      closedDescription.textContent =
+        "A liderança não está recebendo respostas agora. Volte quando abrir de novo.";
+
+      document.body.classList.remove("checking-recruitment");
+      document.body.classList.add("recruitment-closed");
+      closedScreen.classList.add("visible");
+      return;
+    }
+
+    closedScreen.classList.remove("visible");
+    document.body.classList.remove("recruitment-closed");
+    document.body.classList.remove("checking-recruitment");
+
+  } catch (error) {
+    closedTitle.textContent = "NÃO FOI POSSÍVEL VERIFICAR";
+    closedDescription.textContent =
+      "Não conseguimos consultar o recrutamento agora. Tente novamente em alguns instantes.";
+
+    document.body.classList.remove("checking-recruitment");
+    document.body.classList.add("recruitment-closed");
+    closedScreen.classList.add("visible");
+  }
+}
+
+retryButton.addEventListener("click", checkRecruitmentStatus);
+
+checkRecruitmentStatus();
+</script>
 
 </body>
 </html>
