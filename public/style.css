@@ -1,10 +1,6 @@
 
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-/* =================================
-   MARESIA RP — IDENTIDADE VISUAL
-================================= */
-
 :root {
   --yellow: #f5c400;
   --yellow-light: #ffdf50;
@@ -36,15 +32,11 @@ a {
   text-decoration: none;
 }
 
-button,
-input,
-textarea {
+button, input, textarea {
   font-family: inherit;
 }
 
-/* =================================
-   CABEÇALHO
-================================= */
+/* CABEÇALHO */
 
 .topbar {
   min-height: 88px;
@@ -128,8 +120,7 @@ nav a:hover {
   color: var(--yellow);
 }
 
-.discord-link,
-.outline-btn {
+.discord-link, .outline-btn {
   border: 1px solid var(--yellow);
   padding: 13px 18px;
   border-radius: 4px;
@@ -139,8 +130,7 @@ nav a:hover {
   transition: .2s;
 }
 
-.discord-link:hover,
-.outline-btn:hover {
+.discord-link:hover, .outline-btn:hover {
   background: var(--yellow);
   color: #08090b;
 }
@@ -154,9 +144,7 @@ nav a:hover {
   cursor: pointer;
 }
 
-/* =================================
-   BANNER PRINCIPAL
-================================= */
+/* BANNER PRINCIPAL */
 
 .hero {
   min-height: 700px;
@@ -164,10 +152,13 @@ nav a:hover {
   display: flex;
   align-items: center;
   overflow: hidden;
-  background:
-    #111 url('/assets/roblox-rp-background.webp')
-    center 43% / cover no-repeat;
+  background-color: #111;
+  background-image: url('/bg1.jpg');
+  background-position: center 43%;
+  background-size: cover;
+  background-repeat: no-repeat;
   border-bottom: 3px solid var(--yellow);
+  transition: background-image .8s ease;
 }
 
 .hero::before {
@@ -175,13 +166,9 @@ nav a:hover {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg,
-      #050608f5 0%,
-      #08090bd9 40%,
-      #08090b45 100%),
-    linear-gradient(0deg,
-      #08090b 0%,
-      transparent 40%);
+    linear-gradient(90deg, #050608f5 0%, #08090bd9 40%, #08090b45 100%),
+    linear-gradient(0deg, #08090b 0%, transparent 40%);
+  pointer-events: none;
 }
 
 .hero-content {
@@ -190,18 +177,17 @@ nav a:hover {
   margin-left: clamp(24px, 10vw, 160px);
   max-width: 720px;
   padding: 100px 24px;
+  animation: heroEnter .8s ease both;
 }
 
-.eyebrow,
-.section-tag {
+.eyebrow, .section-tag {
   font-size: 11px;
   letter-spacing: 3px;
   font-weight: 900;
   color: var(--yellow);
 }
 
-.hero h1,
-.section h2 {
+.hero h1, .section h2 {
   font-family: 'Barlow Condensed', Impact, sans-serif;
   font-size: clamp(58px, 7vw, 100px);
   line-height: .9;
@@ -210,8 +196,7 @@ nav a:hover {
   letter-spacing: .5px;
 }
 
-.hero h1 em,
-.section h2 span {
+.hero h1 em, .section h2 span {
   font-style: normal;
   color: var(--yellow);
 }
@@ -236,10 +221,10 @@ nav a:hover {
   font-weight: 900;
   font-size: 12px;
   letter-spacing: 1px;
-  border-radius: 3px;
+  border-radius: 4px;
   cursor: pointer;
   box-shadow: 0 12px 38px #f5c40033;
-  transition: .2s;
+  transition: .25s;
 }
 
 .primary-btn b {
@@ -248,7 +233,8 @@ nav a:hover {
 
 .primary-btn:hover {
   filter: brightness(1.12);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  box-shadow: 0 15px 40px #f5c40055;
 }
 
 .hero-mark {
@@ -266,9 +252,7 @@ nav a:hover {
   color: var(--yellow);
 }
 
-/* =================================
-   SEÇÕES GERAIS
-================================= */
+/* SEÇÕES */
 
 .section {
   padding: 100px max(7%, calc((100% - 1180px)/2));
@@ -282,36 +266,14 @@ nav a:hover {
   margin: 18px 0;
 }
 
-.intro p,
-.application-heading p,
-.muted {
+.intro p, .application-heading p, .muted {
   max-width: 720px;
   color: var(--muted);
   line-height: 1.9;
   font-size: 15px;
 }
 
-/* =================================
-   FUNDOS COM IMAGENS
-================================= */
-
-.intro::before,
-.requirements::before,
-.application::before,
-.support::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background-image: url('/assets/roblox-rp-background.webp');
-  background-size: cover;
-  background-repeat: no-repeat;
-  transform: scale(1.02);
-}
-
-/* =================================
-   01 — APRESENTAÇÃO AMARELA
-================================= */
+/* APRESENTAÇÃO */
 
 .intro {
   background: #f5c400;
@@ -319,9 +281,13 @@ nav a:hover {
 }
 
 .intro::before {
-  background-position: center 35%;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/bg2.jpg') center 35% / cover no-repeat;
   filter: grayscale(1);
-  opacity: .42;
+  opacity: .35;
 }
 
 .intro::after {
@@ -329,17 +295,10 @@ nav a:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    100deg,
-    rgba(245,196,0,.96),
-    rgba(245,196,0,.83),
-    rgba(245,196,0,.94)
-  );
+  background: linear-gradient(100deg, rgba(245,196,0,.96), rgba(245,196,0,.83), rgba(245,196,0,.94));
 }
 
-.intro .section-tag,
-.intro h2,
-.intro h2 span {
+.intro .section-tag, .intro h2, .intro h2 span {
   color: #08090b;
 }
 
@@ -347,9 +306,7 @@ nav a:hover {
   color: #242424;
 }
 
-/* =================================
-   02 — REQUISITOS ESCUROS
-================================= */
+/* REQUISITOS */
 
 .requirements {
   display: grid;
@@ -362,8 +319,12 @@ nav a:hover {
 }
 
 .requirements::before {
-  background-position: center 53%;
-  opacity: .65;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/bg3.jpg') center 53% / cover no-repeat;
+  opacity: .45;
 }
 
 .requirements::after {
@@ -371,12 +332,7 @@ nav a:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    rgba(5,6,8,.96),
-    rgba(5,6,8,.78),
-    rgba(5,6,8,.93)
-  );
+  background: linear-gradient(90deg, rgba(5,6,8,.96), rgba(5,6,8,.78), rgba(5,6,8,.93));
 }
 
 .req-list article {
@@ -384,6 +340,11 @@ nav a:hover {
   gap: 25px;
   padding: 22px 0;
   border-bottom: 1px solid var(--line);
+  transition: .25s;
+}
+
+.req-list article:hover {
+  transform: translateX(7px);
 }
 
 .req-list article > b {
@@ -404,9 +365,7 @@ nav a:hover {
   line-height: 1.7;
 }
 
-/* =================================
-   03 — FORMULÁRIO AMARELO
-================================= */
+/* FORMULÁRIO */
 
 .application {
   width: 100%;
@@ -417,9 +376,13 @@ nav a:hover {
 }
 
 .application::before {
-  background-position: center 58%;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/bg2.jpg') center 58% / cover no-repeat;
   filter: grayscale(1);
-  opacity: .42;
+  opacity: .32;
 }
 
 .application::after {
@@ -427,12 +390,7 @@ nav a:hover {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    110deg,
-    rgba(245,196,0,.94),
-    rgba(245,196,0,.82),
-    rgba(245,196,0,.95)
-  );
+  background: linear-gradient(110deg, rgba(245,196,0,.95), rgba(245,196,0,.82), rgba(245,196,0,.95));
 }
 
 .application-heading {
@@ -441,9 +399,7 @@ nav a:hover {
   position: relative;
 }
 
-.application-heading h2,
-.application-heading h2 span,
-.application-heading .section-tag {
+.application-heading h2, .application-heading h2 span, .application-heading .section-tag {
   color: #08090b;
 }
 
@@ -452,11 +408,11 @@ nav a:hover {
   color: #242424;
 }
 
-/* QUADRO ESCURO DO FORMULÁRIO */
+/* CAIXA PRINCIPAL */
 
 .application form {
   width: 100%;
-  max-width: 1180px;
+  max-width: 1000px;
   min-width: 0;
   margin: 0 auto;
   position: relative;
@@ -464,8 +420,85 @@ nav a:hover {
   color: white;
   border: 1px solid #08090b;
   padding: clamp(22px, 5vw, 58px);
-  border-radius: 8px;
+  border-radius: 12px;
   box-shadow: 0 25px 80px #0009, 0 0 35px #f5c40025;
+}
+
+/* PROGRESSO DAS ETAPAS */
+
+.step-progress {
+  margin-bottom: 38px;
+}
+
+.step-progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 13px;
+  color: #b8bac1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.step-progress-top strong {
+  color: var(--yellow);
+}
+
+.step-track {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #303238;
+}
+
+#stepBar {
+  display: block;
+  width: 25%;
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #d5a900, #ffdf50);
+  transition: width .35s ease;
+}
+
+.step-dots {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+}
+
+.step-dot {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #555;
+  border-radius: 50%;
+  color: #999;
+  font-size: 11px;
+  font-weight: 900;
+  transition: .25s;
+}
+
+.step-dot.active, .step-dot.done {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #08090b;
+  box-shadow: 0 0 15px #f5c40035;
+}
+
+/* PÁGINAS DO FORMULÁRIO */
+
+.form-step {
+  animation: stepEnter .35s ease both;
+}
+
+.form-step[hidden] {
+  display: none !important;
 }
 
 .form-intro {
@@ -473,7 +506,7 @@ nav a:hover {
   align-items: center;
   flex-wrap: wrap;
   gap: 18px;
-  margin: 34px 0 22px;
+  margin: 10px 0 22px;
   padding-bottom: 14px;
   border-bottom: 1px solid #383838;
 }
@@ -519,14 +552,13 @@ nav a:hover {
 
 /* CAMPOS */
 
-input,
-textarea {
+input, textarea {
   width: 100%;
   min-width: 0;
   max-width: 100%;
   background: #090a0d;
   border: 1px solid #424242;
-  border-radius: 4px;
+  border-radius: 5px;
   padding: 16px;
   color: white;
   font: 14px Inter, sans-serif;
@@ -534,10 +566,13 @@ textarea {
   transition: .2s;
 }
 
-input:focus,
-textarea:focus {
+input:focus, textarea:focus {
   border-color: var(--yellow);
   box-shadow: 0 0 0 3px #f5c4001b;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #777b84;
 }
 
 textarea {
@@ -561,6 +596,60 @@ textarea {
   height: 17px;
   accent-color: var(--yellow);
   flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+/* BOTÕES DE NAVEGAÇÃO */
+
+.step-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 35px;
+  padding-top: 25px;
+  border-top: 1px solid #383838;
+}
+
+.step-back, .step-next {
+  min-width: 145px;
+  min-height: 48px;
+  padding: 13px 20px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.step-back {
+  background: transparent;
+  border: 1px solid #62646b;
+  color: white;
+}
+
+.step-back:hover {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.step-next {
+  margin-left: auto;
+  background: var(--yellow);
+  border: 1px solid var(--yellow);
+  color: #08090b;
+}
+
+.step-next:hover {
+  background: var(--yellow-light);
+  transform: translateY(-2px);
+}
+
+.step-back:disabled, .step-next:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .submit-btn {
@@ -571,6 +660,7 @@ textarea {
 .form-message {
   font-size: 13px;
   color: #fff;
+  line-height: 1.6;
 }
 
 .form-message.error {
@@ -581,9 +671,7 @@ textarea {
   color: #75e0a0;
 }
 
-/* =================================
-   04 — SUPORTE ESCURO
-================================= */
+/* SUPORTE */
 
 .support {
   display: flex;
@@ -595,8 +683,12 @@ textarea {
 }
 
 .support::before {
-  background-position: center 65%;
-  opacity: .65;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/bg3.jpg') center 65% / cover no-repeat;
+  opacity: .4;
 }
 
 .support::after {
@@ -604,21 +696,14 @@ textarea {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    rgba(7,8,10,.96),
-    rgba(7,8,10,.75),
-    rgba(7,8,10,.92)
-  );
+  background: linear-gradient(90deg, rgba(7,8,10,.96), rgba(7,8,10,.75), rgba(7,8,10,.92));
 }
 
 .support h2 {
   margin-bottom: 0;
 }
 
-/* =================================
-   RODAPÉ
-================================= */
+/* RODAPÉ */
 
 footer {
   padding: 25px 7%;
@@ -660,9 +745,19 @@ footer > small {
   color: #777;
 }
 
-/* =================================
-   RESPONSIVIDADE — TABLETS
-================================= */
+/* ANIMAÇÕES */
+
+@keyframes heroEnter {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes stepEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* TABLETS */
 
 @media(max-width: 850px) {
   .topbar {
@@ -739,9 +834,7 @@ footer > small {
   }
 }
 
-/* =================================
-   RESPONSIVIDADE — CELULARES
-================================= */
+/* CELULARES */
 
 @media(max-width: 580px) {
   .discord-link {
@@ -754,9 +847,7 @@ footer > small {
   }
 
   .hero::before {
-    background:
-      linear-gradient(90deg, #050608ed, #08090b99),
-      linear-gradient(0deg, #08090b, transparent 60%);
+    background: linear-gradient(90deg, #050608ed, #08090b99), linear-gradient(0deg, #08090b, transparent 60%);
   }
 
   .hero-content {
@@ -793,6 +884,17 @@ footer > small {
 
   .application form {
     padding: 22px 17px;
+  }
+
+  .step-navigation {
+    gap: 9px;
+  }
+
+  .step-back, .step-next {
+    min-width: 0;
+    flex: 1;
+    padding: 13px 10px;
+    font-size: 10px;
   }
 
   .support {
@@ -832,5 +934,13 @@ footer > small {
     width: 39px;
     height: 39px;
     font-size: 29px;
+  }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
   }
 }
