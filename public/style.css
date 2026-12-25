@@ -1,0 +1,836 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+/* =================================
+   MARESIA RP — IDENTIDADE VISUAL
+================================= */
+
+:root {
+  --yellow: #f5c400;
+  --yellow-light: #ffdf50;
+  --black: #08090b;
+  --panel: #111318;
+  --muted: #a5a7ad;
+  --white: #f7f7f8;
+  --line: #303238;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 95px;
+}
+
+body {
+  margin: 0;
+  background: var(--black);
+  color: var(--white);
+  font-family: Inter, Arial, sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* =================================
+   CABEÇALHO
+================================= */
+
+.topbar {
+  min-height: 88px;
+  padding: 0 clamp(20px, 5vw, 80px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: #08090bf5;
+  border-bottom: 1px solid #806b12;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(14px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  width: auto;
+  height: 76px;
+  flex-shrink: 0;
+}
+
+.maresia-brand {
+  gap: 11px;
+}
+
+.brand-symbol {
+  width: 49px;
+  height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #ffe45c, #d5a900);
+  color: #08090b;
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-size: 37px;
+  font-weight: 900;
+  font-style: italic;
+  border: 2px solid #fff0a3;
+  transform: skew(-7deg);
+  box-shadow: 0 0 20px #f5c40045;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  color: #fff;
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  line-height: .85;
+}
+
+.brand-name small {
+  margin-top: 6px;
+  color: var(--yellow);
+  font-family: Inter, sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 4px;
+}
+
+nav {
+  display: flex;
+  gap: clamp(16px, 2.7vw, 40px);
+}
+
+nav a {
+  font-size: 12px;
+  font-weight: 800;
+  color: #c5c6ca;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  transition: .2s;
+}
+
+nav a:hover {
+  color: var(--yellow);
+}
+
+.discord-link,
+.outline-btn {
+  border: 1px solid var(--yellow);
+  padding: 13px 18px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .7px;
+  transition: .2s;
+}
+
+.discord-link:hover,
+.outline-btn:hover {
+  background: var(--yellow);
+  color: #08090b;
+}
+
+.menu-toggle {
+  display: none;
+  background: none;
+  color: white;
+  border: 0;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+/* =================================
+   BANNER PRINCIPAL
+================================= */
+
+.hero {
+  min-height: 700px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    #111 url('/assets/roblox-rp-background.webp')
+    center 43% / cover no-repeat;
+  border-bottom: 3px solid var(--yellow);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      #050608f5 0%,
+      #08090bd9 40%,
+      #08090b45 100%),
+    linear-gradient(0deg,
+      #08090b 0%,
+      transparent 40%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  margin-left: clamp(24px, 10vw, 160px);
+  max-width: 720px;
+  padding: 100px 24px;
+}
+
+.eyebrow,
+.section-tag {
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 900;
+  color: var(--yellow);
+}
+
+.hero h1,
+.section h2 {
+  font-family: 'Barlow Condensed', Impact, sans-serif;
+  font-size: clamp(58px, 7vw, 100px);
+  line-height: .9;
+  margin: 24px 0;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+
+.hero h1 em,
+.section h2 span {
+  font-style: normal;
+  color: var(--yellow);
+}
+
+.hero-content p {
+  color: #d2d2d5;
+  line-height: 1.85;
+  max-width: 550px;
+  font-size: 15px;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 34px;
+  background: linear-gradient(110deg, #ffdc45, #d5a900);
+  border: 1px solid #ffe36a;
+  color: #090909;
+  padding: 18px 24px;
+  margin-top: 22px;
+  font-weight: 900;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: 0 12px 38px #f5c40033;
+  transition: .2s;
+}
+
+.primary-btn b {
+  font-size: 22px;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.hero-mark {
+  position: absolute;
+  right: 6%;
+  bottom: 34px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 25px;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 8px #000;
+}
+
+.hero-mark span {
+  color: var(--yellow);
+}
+
+/* =================================
+   SEÇÕES GERAIS
+================================= */
+
+.section {
+  padding: 100px max(7%, calc((100% - 1180px)/2));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.section h2 {
+  font-size: clamp(48px, 5.3vw, 72px);
+  margin: 18px 0;
+}
+
+.intro p,
+.application-heading p,
+.muted {
+  max-width: 720px;
+  color: var(--muted);
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+/* =================================
+   FUNDOS COM IMAGENS
+================================= */
+
+.intro::before,
+.requirements::before,
+.application::before,
+.support::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-image: url('/assets/roblox-rp-background.webp');
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: scale(1.02);
+}
+
+/* =================================
+   01 — APRESENTAÇÃO AMARELA
+================================= */
+
+.intro {
+  background: #f5c400;
+  color: #08090b;
+}
+
+.intro::before {
+  background-position: center 35%;
+  filter: grayscale(1);
+  opacity: .42;
+}
+
+.intro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    rgba(245,196,0,.96),
+    rgba(245,196,0,.83),
+    rgba(245,196,0,.94)
+  );
+}
+
+.intro .section-tag,
+.intro h2,
+.intro h2 span {
+  color: #08090b;
+}
+
+.intro p {
+  color: #242424;
+}
+
+/* =================================
+   02 — REQUISITOS ESCUROS
+================================= */
+
+.requirements {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: 70px;
+  background: #08090b;
+  color: white;
+  border-top: 1px solid #756014;
+  border-bottom: 1px solid #756014;
+}
+
+.requirements::before {
+  background-position: center 53%;
+  opacity: .65;
+}
+
+.requirements::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(5,6,8,.96),
+    rgba(5,6,8,.78),
+    rgba(5,6,8,.93)
+  );
+}
+
+.req-list article {
+  display: flex;
+  gap: 25px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.req-list article > b {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 34px;
+  color: var(--yellow);
+}
+
+.req-list h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.req-list p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* =================================
+   03 — FORMULÁRIO AMARELO
+================================= */
+
+.application {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  background: #f5c400;
+  color: #08090b;
+}
+
+.application::before {
+  background-position: center 58%;
+  filter: grayscale(1);
+  opacity: .42;
+}
+
+.application::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    rgba(245,196,0,.94),
+    rgba(245,196,0,.82),
+    rgba(245,196,0,.95)
+  );
+}
+
+.application-heading {
+  text-align: center;
+  margin: 0 auto 46px;
+  position: relative;
+}
+
+.application-heading h2,
+.application-heading h2 span,
+.application-heading .section-tag {
+  color: #08090b;
+}
+
+.application-heading p {
+  margin: 0 auto;
+  color: #242424;
+}
+
+/* QUADRO ESCURO DO FORMULÁRIO */
+
+.application form {
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 0 auto;
+  position: relative;
+  background: linear-gradient(145deg, #17191e, #08090c);
+  color: white;
+  border: 1px solid #08090b;
+  padding: clamp(22px, 5vw, 58px);
+  border-radius: 8px;
+  box-shadow: 0 25px 80px #0009, 0 0 35px #f5c40025;
+}
+
+.form-intro {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 34px 0 22px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #383838;
+}
+
+.form-intro:first-child {
+  margin-top: 0;
+}
+
+.form-intro span {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 23px;
+  font-weight: 900;
+  color: var(--yellow);
+  letter-spacing: 1px;
+}
+
+.form-intro small {
+  color: #92949c;
+  font-size: 12px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 23px 25px;
+  min-width: 0;
+}
+
+.form-grid label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #e2e2e5;
+  line-height: 1.5;
+}
+
+.form-grid .full {
+  grid-column: 1 / -1;
+}
+
+/* CAMPOS */
+
+input,
+textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  background: #090a0d;
+  border: 1px solid #424242;
+  border-radius: 4px;
+  padding: 16px;
+  color: white;
+  font: 14px Inter, sans-serif;
+  outline: none;
+  transition: .2s;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px #f5c4001b;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+  line-height: 1.65;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: #b8bac1;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 30px;
+}
+
+.consent input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--yellow);
+  flex: 0 0 auto;
+}
+
+.submit-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.form-message {
+  font-size: 13px;
+  color: #fff;
+}
+
+.form-message.error {
+  color: #ff7378;
+}
+
+.form-message.success {
+  color: #75e0a0;
+}
+
+/* =================================
+   04 — SUPORTE ESCURO
+================================= */
+
+.support {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #08090b;
+  color: white;
+  border-top: 1px solid #756014;
+}
+
+.support::before {
+  background-position: center 65%;
+  opacity: .65;
+}
+
+.support::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(7,8,10,.96),
+    rgba(7,8,10,.75),
+    rgba(7,8,10,.92)
+  );
+}
+
+.support h2 {
+  margin-bottom: 0;
+}
+
+/* =================================
+   RODAPÉ
+================================= */
+
+footer {
+  padding: 25px 7%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid #383838;
+  color: #aaa;
+  font-size: 12px;
+  background: #08090b;
+}
+
+footer .maresia-brand {
+  height: 55px;
+}
+
+footer .brand-symbol {
+  width: 39px;
+  height: 39px;
+  font-size: 29px;
+}
+
+footer .brand-name {
+  font-size: 20px;
+}
+
+footer .brand-name small {
+  font-size: 8px;
+}
+
+footer > span {
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--yellow);
+}
+
+footer > small {
+  margin-left: auto;
+  color: #777;
+}
+
+/* =================================
+   RESPONSIVIDADE — TABLETS
+================================= */
+
+@media(max-width: 850px) {
+  .topbar {
+    min-height: 76px;
+  }
+
+  .brand {
+    height: 66px;
+  }
+
+  .brand-symbol {
+    width: 43px;
+    height: 43px;
+    font-size: 32px;
+  }
+
+  .brand-name {
+    font-size: 22px;
+  }
+
+  .menu-toggle {
+    display: block;
+    margin-left: auto;
+    margin-right: 18px;
+  }
+
+  nav {
+    display: none;
+    position: absolute;
+    top: 76px;
+    left: 0;
+    right: 0;
+    background: #090a0d;
+    padding: 24px;
+    flex-direction: column;
+    border-bottom: 1px solid var(--yellow);
+  }
+
+  nav.open {
+    display: flex;
+  }
+
+  .discord-link {
+    padding: 11px;
+    font-size: 10px;
+  }
+
+  .hero {
+    min-height: 570px;
+    background-position: 42% center;
+  }
+
+  .hero-content {
+    margin-left: 2%;
+    padding: 90px 28px;
+  }
+
+  .requirements {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .section {
+    padding: 76px 6%;
+  }
+
+  .hero-mark {
+    right: 7%;
+    font-size: 17px;
+  }
+
+  .application form {
+    padding: 30px;
+  }
+}
+
+/* =================================
+   RESPONSIVIDADE — CELULARES
+================================= */
+
+@media(max-width: 580px) {
+  .discord-link {
+    display: none;
+  }
+
+  .hero {
+    min-height: 560px;
+    background-position: 38% center;
+  }
+
+  .hero::before {
+    background:
+      linear-gradient(90deg, #050608ed, #08090b99),
+      linear-gradient(0deg, #08090b, transparent 60%);
+  }
+
+  .hero-content {
+    padding: 78px 7%;
+    margin: 0;
+  }
+
+  .hero h1 {
+    font-size: 58px;
+  }
+
+  .section {
+    padding: 60px 20px;
+  }
+
+  .section h2 {
+    font-size: 48px;
+  }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 19px;
+  }
+
+  .form-grid .full {
+    grid-column: auto;
+  }
+
+  .form-intro {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .application form {
+    padding: 22px 17px;
+  }
+
+  .support {
+    display: block;
+  }
+
+  .support .outline-btn {
+    display: inline-block;
+    margin-top: 25px;
+  }
+
+  footer {
+    flex-wrap: wrap;
+    padding: 25px 20px;
+  }
+
+  footer > small {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  footer > span {
+    display: none;
+  }
+}
+
+@media(max-width: 360px) {
+  .hero h1 {
+    font-size: 48px;
+  }
+
+  .brand-name {
+    font-size: 19px;
+  }
+
+  .brand-symbol {
+    width: 39px;
+    height: 39px;
+    font-size: 29px;
+  }
+}
