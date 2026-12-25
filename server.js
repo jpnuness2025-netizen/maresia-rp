@@ -66,8 +66,87 @@ function adminOnly(req, res, next) {
   return res.status(401).json({ error: "Acesso não autorizado." });
 }
 
+// STATUS PÚBLICO DO RECRUTAMENTO
+app.get("/api/recrutamento/status", async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT aberto FROM configuracoes WHERE id = 1"
+    );
+
+    res.json({
+      aberto: result.rows[0]?.aberto ?? true
+    });
+  } catch (err) {
+    console.error("Erro ao consultar recrutamento:", err.message);
+    res.status(500).json({
+      error: "Não foi possível consultar o recrutamento."
+    });
+  }
+});
+
+// STATUS DO RECRUTAMENTO NO PAINEL ADMIN
+app.get("/api/admin/recrutamento", adminOnly, async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT aberto FROM configuracoes WHERE id = 1"
+    );
+
+    res.json({
+      aberto: result.rows[0]?.aberto ?? true
+    });
+  } catch (err) {
+    console.error("Erro ao consultar configuração:", err.message);
+    res.status(500).json({
+      error: "Erro ao consultar configuração."
+    });
+  }
+});
+
+// ABRIR OU FECHAR RECRUTAMENTO
+app.patch("/api/admin/recrutamento", adminOnly, async (req, res) => {
+  try {
+    if (typeof req.body.aberto !== "boolean") {
+      return res.status(400).json({
+        error: "Informe se o recrutamento ficará aberto ou fechado."
+      });
+    }
+
+    await pool.query(
+      `INSERT INTO configuracoes (id, aberto)
+       VALUES (1, $1)
+       ON CONFLICT (id)
+       DO UPDATE SET aberto = EXCLUDED.aberto`,
+      [req.body.aberto]
+    );
+
+    res.json({
+      ok: true,
+      aberto: req.body.aberto,
+      message: req.body.aberto
+        ? "Recrutamento aberto com sucesso!"
+        : "Recrutamento fechado com sucesso!"
+    });
+  } catch (err) {
+    console.error("Erro ao alterar recrutamento:", err.message);
+    res.status(500).json({
+      error: "Não foi possível alterar o recrutamento."
+    });
+  }
+});
+
+// ENVIO DAS INSCRIÇÕES
 app.post("/api/inscricoes", submitLimiter, async (req, res) => {
   try {
+    const status = await pool.query(
+      "SELECT aberto FROM configuracoes WHERE id = 1"
+    );
+
+    if (status.rows[0]?.aberto === false) {
+      return res.status(403).json({
+        error: "O recrutamento está fechado no momento."
+      });
+    }
+
     const fields = [
       "nome", "idade", "roblox", "discord", "experiencia",
       "disponibilidade", "motivacao", "regra_mg", "regra_pg",
@@ -187,6 +266,7 @@ app.post("/api/inscricoes", submitLimiter, async (req, res) => {
   }
 });
 
+// LOGIN ADMINISTRATIVO
 app.post("/api/admin/login", loginLimiter, (req, res) => {
   const password = String(req.body.password || "");
 
@@ -198,12 +278,14 @@ app.post("/api/admin/login", loginLimiter, (req, res) => {
   res.json({ ok: true });
 });
 
+// LOGOUT ADMINISTRATIVO
 app.post("/api/admin/logout", adminOnly, (req, res) => {
   req.session.destroy(() => {
     res.json({ ok: true });
   });
 });
 
+// LISTAR INSCRIÇÕES
 app.get("/api/admin/inscricoes", adminOnly, async (req, res) => {
   try {
     const result = await pool.query(
@@ -227,6 +309,7 @@ app.get("/api/admin/inscricoes", adminOnly, async (req, res) => {
   }
 });
 
+// ATUALIZAR STATUS DA INSCRIÇÃO
 app.patch("/api/admin/inscricoes/:id", adminOnly, async (req, res) => {
   try {
     const allowed = [
@@ -264,10 +347,12 @@ app.patch("/api/admin/inscricoes/:id", adminOnly, async (req, res) => {
   }
 });
 
+// PAINEL ADMINISTRATIVO
 app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
+// INICIALIZAÇÃO
 async function startServer() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS inscricoes (
@@ -276,6 +361,19 @@ async function startServer() {
       status TEXT NOT NULL,
       created_at TIMESTAMPTZ NOT NULL
     )
+  `);
+
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS configuracoes (
+      id INTEGER PRIMARY KEY,
+      aberto BOOLEAN NOT NULL DEFAULT TRUE
+    )
+  `);
+
+  await pool.query(`
+    INSERT INTO configuracoes (id, aberto)
+    VALUES (1, TRUE)
+    ON CONFLICT (id) DO NOTHING
   `);
 
   app.listen(PORT, () => {
