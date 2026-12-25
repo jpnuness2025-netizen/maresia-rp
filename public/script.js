@@ -11,17 +11,22 @@ if (menuToggle && nav) {
   });
 
   nav.querySelectorAll("a").forEach(link => {
-    link.addEventListener("click", () => nav.classList.remove("open"));
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+    });
   });
 }
 
 // DISCORD
 fetch("/config.json")
-  .then(r => r.ok ? r.json() : {})
-  .then(cfg => {
-    if (cfg.discordInvite) {
-      document.getElementById("discordLink").href = cfg.discordInvite;
-      document.getElementById("supportLink").href = cfg.discordInvite;
+  .then(response => response.ok ? response.json() : {})
+  .then(config => {
+    const discordLink = document.getElementById("discordLink");
+    const supportLink = document.getElementById("supportLink");
+
+    if (config.discordInvite) {
+      if (discordLink) discordLink.href = config.discordInvite;
+      if (supportLink) supportLink.href = config.discordInvite;
     }
   })
   .catch(() => {});
@@ -40,7 +45,7 @@ function changeBackground() {
   if (!hero) return;
 
   hero.style.backgroundImage =
-    `linear-gradient(90deg,rgba(0,0,0,.82),rgba(0,0,0,.25)),url("${backgrounds[bgIndex]}")`;
+    `linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.25)), url("${backgrounds[bgIndex]}")`;
 
   bgIndex = (bgIndex + 1) % backgrounds.length;
 }
@@ -50,94 +55,117 @@ setInterval(changeBackground, 3000);
 
 // FORMULÁRIO EM ETAPAS
 if (form) {
-  form.setAttribute("novalidate", "true");
-
   const original = [...form.children];
   const groups = [];
-  let group = null;
+  let currentGroup = null;
 
   original.forEach(element => {
     if (element.classList.contains("form-intro")) {
-      group = { elements: [] };
-      groups.push(group);
-      group.elements.push(element);
-    } else if (group && element.classList.contains("form-grid")) {
-      group.elements.push(element);
+      currentGroup = { elements: [] };
+      groups.push(currentGroup);
+      currentGroup.elements.push(element);
+    } else if (
+      currentGroup &&
+      element.classList.contains("form-grid")
+    ) {
+      currentGroup.elements.push(element);
     }
   });
 
-  const firstIntro = original.find(el =>
-    el.classList.contains("form-intro")
-  );
+  const consent = form.querySelector(".consent");
+  const submit = form.querySelector(".submit-btn");
 
-  const pages = groups.map((group, index) => {
+  const pages = groups.map(group => {
     const page = document.createElement("section");
     page.className = "form-step";
-    page.append(...group.elements);
+
+    group.elements.forEach(element => {
+      page.appendChild(element);
+    });
+
     return page;
   });
 
-  if (pages.length && firstIntro) {
-    form.insertBefore(pages[0], firstIntro);
+  // Remove estruturas antigas
+  original.forEach(element => {
+    if (
+      element.classList.contains("form-intro") ||
+      element.classList.contains("form-grid")
+    ) {
+      element.remove();
+    }
+  });
 
-    pages.slice(1).forEach(page => form.insertBefore(page, firstIntro));
+  if (pages.length > 0) {
+    // Coloca compromisso e envio na última etapa
+    const lastPage = pages[pages.length - 1];
 
-    // Compromisso e botão ficam na última etapa
-    const consent = form.querySelector(".consent");
-    const submit = form.querySelector(".submit-btn");
+    if (consent) lastPage.appendChild(consent);
+    if (submit) lastPage.appendChild(submit);
 
-    if (consent) pages[pages.length - 1].appendChild(consent);
-    if (submit) pages[pages.length - 1].appendChild(submit);
-
-    // Remove elementos antigos que já foram transferidos
-    original.forEach(element => {
-      if (element.classList.contains("form-intro") ||
-          element.classList.contains("form-grid")) {
-        element.remove();
-      }
+    // Insere as etapas antes da mensagem de envio
+    pages.forEach(page => {
+      form.insertBefore(page, message || null);
     });
 
-    let current = 0;
-
+    // BARRA DE PROGRESSO
     const progress = document.createElement("div");
     progress.className = "step-progress";
+
     progress.innerHTML = `
       <div class="step-progress-top">
         <span id="stepLabel"></span>
         <span id="stepPercent"></span>
       </div>
-      <div class="step-track"><span id="stepBar"></span></div>
+
+      <div class="step-track">
+        <span id="stepBar"></span>
+      </div>
+
       <div class="step-dots">
         ${pages.map(() => '<span class="step-dot"></span>').join("")}
       </div>
     `;
 
+    // NAVEGAÇÃO
     const navigation = document.createElement("div");
     navigation.className = "step-navigation";
+
     navigation.innerHTML = `
-      <button type="button" id="stepBack">← VOLTAR</button>
-      <button type="button" id="stepNext">PRÓXIMA ETAPA →</button>
+      <button type="button" class="step-back" id="stepBack">
+        ← VOLTAR
+      </button>
+
+      <button type="button" class="step-next" id="stepNext">
+        PRÓXIMA ETAPA →
+      </button>
     `;
 
     form.insertBefore(progress, pages[0]);
-    form.appendChild(navigation);
+    form.insertBefore(navigation, message || null);
 
-    const back = navigation.querySelector("#stepBack");
-    const next = navigation.querySelector("#stepNext");
-    const label = progress.querySelector("#stepLabel");
-    const percent = progress.querySelector("#stepPercent");
-    const bar = progress.querySelector("#stepBar");
+    const back = document.getElementById("stepBack");
+    const next = document.getElementById("stepNext");
+
+    const label = document.getElementById("stepLabel");
+    const percent = document.getElementById("stepPercent");
+    const bar = document.getElementById("stepBar");
+
     const dots = [...progress.querySelectorAll(".step-dot")];
-    const submit = form.querySelector(".submit-btn");
+
+    let current = 0;
 
     function showPage(index) {
       current = index;
 
       pages.forEach((page, i) => {
         page.hidden = i !== index;
+        page.style.display = i === index ? "" : "none";
       });
 
-      const value = Math.round(((index + 1) / pages.length) * 100);
+      const value = Math.round(
+        ((index + 1) / pages.length) * 100
+      );
 
       label.textContent = `ETAPA ${index + 1} DE ${pages.length}`;
       percent.textContent = `${value}%`;
@@ -149,7 +177,12 @@ if (form) {
 
       back.hidden = index === 0;
       next.hidden = index === pages.length - 1;
-      submit.hidden = index !== pages.length - 1;
+
+      if (submit) {
+        submit.hidden = index !== pages.length - 1;
+        submit.style.display =
+          index === pages.length - 1 ? "" : "none";
+      }
     }
 
     function validatePage() {
@@ -170,57 +203,95 @@ if (form) {
 
     next.addEventListener("click", () => {
       if (!validatePage()) return;
+
       showPage(current + 1);
-      pages[current].scrollIntoView({ behavior: "smooth" });
+
+      pages[current].scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     });
 
     back.addEventListener("click", () => {
       showPage(current - 1);
-      pages[current].scrollIntoView({ behavior: "smooth" });
+
+      pages[current].scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
     });
 
     showPage(0);
   }
 
-  // ENVIO
+  // ENVIO DA CANDIDATURA
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!form.reportValidity()) return;
+    if (pages.length > 0) {
+      const fields = pages[current].querySelectorAll(
+        "input, textarea, select"
+      );
 
-    message.className = "form-message";
-    message.textContent = "Enviando candidatura...";
+      for (const field of fields) {
+        if (!field.checkValidity()) {
+          field.reportValidity();
+          field.focus();
+          return;
+        }
+      }
+    }
+
+    if (message) {
+      message.className = "form-message";
+      message.textContent = "Enviando candidatura...";
+    }
 
     const button = form.querySelector(".submit-btn");
-    button.disabled = true;
 
-    const data = Object.fromEntries(new FormData(form).entries());
+    if (button) button.disabled = true;
+
+    const data = Object.fromEntries(
+      new FormData(form).entries()
+    );
 
     try {
       const response = await fetch("/api/inscricoes", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(data)
       });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || "Não foi possível enviar.");
+        throw new Error(
+          result.error || "Não foi possível enviar."
+        );
       }
 
-      message.classList.add("success");
-      message.textContent =
-        result.message || "Candidatura enviada com sucesso!";
+      if (message) {
+        message.classList.add("success");
+        message.textContent =
+          result.message || "Candidatura enviada com sucesso!";
+      }
 
       form.reset();
 
+      if (pages.length > 0) {
+        showPage(0);
+      }
+
     } catch (error) {
-      message.classList.add("error");
-      message.textContent =
-        error.message || "Erro ao enviar. Tente novamente.";
+      if (message) {
+        message.classList.add("error");
+        message.textContent =
+          error.message || "Erro ao enviar. Tente novamente.";
+      }
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
   });
 }
