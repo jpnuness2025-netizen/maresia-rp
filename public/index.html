@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR">
 <head>
@@ -141,6 +142,21 @@ body.recruitment-closed footer {
   letter-spacing:2px;
 }
 
+/* MARCA D'ÁGUA DO BANNER */
+.hero-watermark {
+  position:absolute;
+  right:clamp(25px,5vw,80px);
+  bottom:12px;
+  color:rgba(255,255,255,.55);
+  font-family:Inter,Arial,sans-serif;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:1.5px;
+  text-transform:lowercase;
+  pointer-events:none;
+  z-index:5;
+}
+
 @media(max-width:480px) {
   .closed-content {padding:40px 20px}
   .closed-content p {font-size:13px}
@@ -234,6 +250,7 @@ body.recruitment-closed footer {
   </div>
 
   <div class="hero-mark">SANTA <span>RP</span></div>
+  <div class="hero-watermark">by Aguiar</div>
 </section>
 
 <section class="intro section" id="equipe">
