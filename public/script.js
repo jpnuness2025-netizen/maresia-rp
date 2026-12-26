@@ -1,12 +1,13 @@
 
 // ========================================
-// MARESIA RP — SCRIPT PRINCIPAL
+// SANTA RP — SCRIPT PRINCIPAL
 // ========================================
 
 // Evita mostrar o site antes de verificar o bloqueio.
 document.documentElement.style.visibility = "hidden";
 
 function getDeviceId() {
+  // Mantém a chave antiga para preservar os identificadores existentes.
   let deviceId = localStorage.getItem("maresia_device_id");
 
   if (!/^[a-f0-9]{64}$/i.test(deviceId || "")) {
@@ -42,21 +43,21 @@ function showSubmittedScreen() {
           width:76px;
           height:76px;
           margin:0 auto 28px;
-          border:2px solid #f5c400;
+          border:2px solid #e50914;
           border-radius:50%;
           display:flex;
           align-items:center;
           justify-content:center;
-          color:#f5c400;
+          color:#e50914;
           font-size:36px;
         ">✓</div>
 
         <p style="
-          color:#f5c400;
+          color:#e50914;
           font-size:12px;
           font-weight:800;
           letter-spacing:4px;
-        ">MARESIA RP</p>
+        ">SANTA RP</p>
 
         <h1 style="
           font-size:clamp(30px,6vw,48px);
@@ -69,7 +70,7 @@ function showSubmittedScreen() {
           font-size:16px;
           line-height:1.8;
         ">
-          Você já enviou sua candidatura para a equipe Maresia RP.
+          Você já enviou sua candidatura para a equipe Santa RP.
           Aguarde a análise da liderança.
         </p>
       </section>
@@ -149,45 +150,8 @@ async function initializeSite() {
     })
     .catch(() => {});
 
-  // FUNDO ROTATIVO SOMENTE NA CAPA
-  const hero = document.querySelector(".hero");
-  const backgrounds = ["/bg1.jpg", "/bg2.jpg", "/bg3.jpg"];
-
-  if (hero) {
-    const firstLayer = document.createElement("div");
-    const secondLayer = document.createElement("div");
-
-    firstLayer.className = "hero-background active";
-    secondLayer.className = "hero-background";
-
-    hero.prepend(secondLayer);
-    hero.prepend(firstLayer);
-
-    backgrounds.forEach(src => {
-      const img = new Image();
-      img.src = src;
-    });
-
-    let bgIndex = 0;
-    let activeLayer = firstLayer;
-    let inactiveLayer = secondLayer;
-
-    activeLayer.style.backgroundImage = `url("${backgrounds[0]}")`;
-
-    setInterval(() => {
-      bgIndex = (bgIndex + 1) % backgrounds.length;
-
-      inactiveLayer.style.backgroundImage =
-        `url("${backgrounds[bgIndex]}")`;
-
-      inactiveLayer.classList.add("active");
-      activeLayer.classList.remove("active");
-
-      const previousLayer = activeLayer;
-      activeLayer = inactiveLayer;
-      inactiveLayer = previousLayer;
-    }, 3000);
-  }
+  // FUNDO FIXO: BG1
+  // Não existe mais alternância automática entre imagens.
 
   // FORMULÁRIO EM 4 ETAPAS
   if (form) {
