@@ -241,8 +241,6 @@ input::placeholder {color:#777}
 
 .hidden {display:none!important}
 
-/* CONTROLE DO RECRUTAMENTO */
-
 .recruitment-panel {
   position:relative;
   overflow:hidden;
@@ -334,8 +332,6 @@ input::placeholder {color:#777}
 .recruitment-message.success {color:#72e6a0}
 .recruitment-message.error {color:#ff8585}
 
-/* ESTATÍSTICAS */
-
 .stats {
   display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
@@ -386,8 +382,6 @@ input::placeholder {color:#777}
 }
 
 .stat.red strong {color:var(--red)}
-
-/* LISTA */
 
 .toolbar {
   display:grid;
@@ -534,8 +528,6 @@ input::placeholder {color:#777}
   overflow-wrap:anywhere;
 }
 
-/* INDICADOR EXPERIMENTAL DE TEXTO */
-
 .ai-box {
   border:1px solid #45413a;
   border-left:3px solid var(--red);
@@ -674,12 +666,7 @@ input::placeholder {color:#777}
         </div>
 
         <div class="recruitment-actions">
-          <button
-            type="button"
-            class="btn"
-            id="toggleRecruitment"
-            disabled
-          >
+          <button type="button" class="btn" id="toggleRecruitment" disabled>
             CARREGANDO...
           </button>
         </div>
@@ -759,6 +746,38 @@ const toggleRecruitment = document.getElementById("toggleRecruitment");
 
 let applications = [];
 let recruitmentOpen = null;
+let csrfToken = "";
+
+/* PROTEÇÃO CSRF */
+
+async function loadCsrfToken() {
+  const response = await fetch("/api/admin/csrf", {
+    cache:"no-store"
+  });
+
+  if (!response.ok) {
+    throw new Error("Não foi possível validar a segurança do painel.");
+  }
+
+  const data = await response.json();
+
+  if (!data.csrfToken || typeof data.csrfToken !== "string") {
+    throw new Error("Token de segurança inválido.");
+  }
+
+  csrfToken = data.csrfToken;
+}
+
+function secureHeaders() {
+  if (!csrfToken) {
+    throw new Error("Token de segurança ausente. Entre novamente.");
+  }
+
+  return {
+    "Content-Type":"application/json",
+    "X-CSRF-Token":csrfToken
+  };
+}
 
 const labels = {
   nome:"Nome completo",
@@ -868,7 +887,7 @@ toggleRecruitment.addEventListener("click", async () => {
   try {
     const response = await fetch("/api/admin/recrutamento", {
       method:"PATCH",
-      headers:{"Content-Type":"application/json"},
+      headers:secureHeaders(),
       body:JSON.stringify({aberto:nextState})
     });
 
@@ -1006,11 +1025,14 @@ function createCard(item) {
     try {
       const response = await fetch("/api/admin/inscricoes/" + encodeURIComponent(item.id), {
         method:"PATCH",
-        headers:{"Content-Type":"application/json"},
+        headers:secureHeaders(),
         body:JSON.stringify({status:select.value})
       });
 
-      if (!response.ok) throw new Error("Não foi possível alterar o status.");
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Não foi possível alterar o status.");
+      }
 
       await loadApplications();
 
@@ -1117,12 +1139,18 @@ async function loadApplications() {
   const response = await fetch("/api/admin/inscricoes");
 
   if (response.status === 401) {
+    csrfToken = "";
     loginBox.classList.remove("hidden");
     dashboard.classList.add("hidden");
     return;
   }
 
-  if (!response.ok) throw new Error("Não foi possível carregar as inscrições.");
+  if (!response.ok) {
+    throw new Error("Não foi possível carregar as inscrições.");
+  }
+
+  /* Busca o token CSRF da sessão autenticada */
+  await loadCsrfToken();
 
   applications = await response.json();
 
@@ -1141,7 +1169,11 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const error = document.getElementById("loginError");
+  const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+
   error.textContent = "";
+  submitButton.disabled = true;
+  submitButton.textContent = "VERIFICANDO...";
 
   try {
     const response = await fetch("/api/admin/login", {
@@ -1159,22 +1191,46 @@ document.getElementById("loginForm").addEventListener("submit", async event => {
 
     await loadApplications();
 
-  } catch {
-    error.textContent = "Erro de conexão. Tente novamente.";
+  } catch (err) {
+    error.textContent = err.message || "Erro de conexão. Tente novamente.";
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = "ACESSAR PAINEL →";
   }
 });
 
 /* SAIR DA CONTA */
 
 document.getElementById("logout").addEventListener("click", async () => {
-  await fetch("/api/admin/logout", {method:"POST"});
+  const button = document.getElementById("logout");
+  button.disabled = true;
 
-  applications = [];
-  recruitmentOpen = null;
+  try {
+    const response = await fetch("/api/admin/logout", {
+      method:"POST",
+      headers:{
+        "X-CSRF-Token":csrfToken
+      }
+    });
 
-  dashboard.classList.add("hidden");
-  loginBox.classList.remove("hidden");
-  document.getElementById("password").value = "";
+    if (!response.ok) {
+      throw new Error("Não foi possível encerrar a sessão. Tente novamente.");
+    }
+
+    applications = [];
+    recruitmentOpen = null;
+    csrfToken = "";
+
+    dashboard.classList.add("hidden");
+    loginBox.classList.remove("hidden");
+    document.getElementById("password").value = "";
+    document.getElementById("loginError").textContent = "";
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+  }
 });
 
 /* PESQUISA E FILTROS */
@@ -1184,11 +1240,13 @@ filter.addEventListener("change", renderApplications);
 
 /* VERIFICAÇÃO INICIAL */
 
-loadApplications().catch(() => {
+loadApplications().catch(error => {
+  csrfToken = "";
   loginBox.classList.remove("hidden");
+  dashboard.classList.add("hidden");
 
   document.getElementById("loginError").textContent =
-    "Não foi possível conectar ao painel. Atualize a página.";
+    error.message || "Não foi possível conectar ao painel. Atualize a página.";
 });
 </script>
 
