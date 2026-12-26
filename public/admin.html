@@ -5,13 +5,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>Administração | Maresia RP</title>
+<title>Administração | Santa RP</title>
 <link rel="stylesheet" href="/style.css">
 
 <style>
 :root {
-  --yellow:#f5c400;
-  --yellow-light:#ffe16a;
+  --red:#e50914;
+  --red-light:#ff4b55;
   --bg:#080808;
   --panel:#111214;
   --panel2:#18191c;
@@ -26,7 +26,7 @@ html {scroll-behavior:smooth}
 body {
   margin:0;
   background:
-    radial-gradient(ellipse at 50% -15%,rgba(245,196,0,.13),transparent 55%),
+    radial-gradient(ellipse at 50% -15%,rgba(229,9,20,.15),transparent 55%),
     #080808;
   color:var(--white);
   font-family:Inter,Arial,sans-serif;
@@ -43,7 +43,7 @@ button {cursor:pointer}
   justify-content:space-between;
   gap:20px;
   background:rgba(8,8,8,.96);
-  border-bottom:1px solid rgba(245,196,0,.25);
+  border-bottom:1px solid rgba(229,9,20,.3);
   position:relative;
   z-index:2;
 }
@@ -61,14 +61,14 @@ button {cursor:pointer}
   height:43px;
   display:grid;
   place-items:center;
-  background:var(--yellow);
-  color:#080808;
+  background:var(--red);
+  color:white;
   font-size:27px;
   font-weight:1000;
   font-style:italic;
   border-radius:9px;
   transform:skew(-5deg);
-  box-shadow:0 0 22px rgba(245,196,0,.2);
+  box-shadow:0 0 22px rgba(229,9,20,.3);
 }
 
 .brand-name {
@@ -79,7 +79,7 @@ button {cursor:pointer}
 
 .brand-name small {
   display:block;
-  color:var(--yellow);
+  color:var(--red);
   font-size:9px;
   letter-spacing:4px;
   margin-top:2px;
@@ -94,7 +94,7 @@ button {cursor:pointer}
   transition:.2s;
 }
 
-.topbar > a:last-child:hover {color:var(--yellow)}
+.topbar > a:last-child:hover {color:var(--red)}
 
 .admin-wrap {
   width:min(1200px,94%);
@@ -104,7 +104,7 @@ button {cursor:pointer}
 }
 
 .eyebrow {
-  color:var(--yellow);
+  color:var(--red);
   font-size:10px;
   font-weight:1000;
   letter-spacing:3px;
@@ -119,7 +119,7 @@ h1 {
   letter-spacing:-2px;
 }
 
-h1 span {color:var(--yellow)}
+h1 span {color:var(--red)}
 
 .subtitle {
   color:var(--muted);
@@ -162,16 +162,16 @@ input,select {
 }
 
 input:focus,select:focus {
-  border-color:var(--yellow);
-  box-shadow:0 0 0 3px rgba(245,196,0,.09);
+  border-color:var(--red);
+  box-shadow:0 0 0 3px rgba(229,9,20,.12);
 }
 
 input::placeholder {color:#777}
 
 .btn {
-  border:1px solid var(--yellow);
-  background:var(--yellow);
-  color:#080808;
+  border:1px solid var(--red);
+  background:var(--red);
+  color:white;
   font-weight:1000;
   font-size:11px;
   letter-spacing:.7px;
@@ -181,8 +181,8 @@ input::placeholder {color:#777}
 }
 
 .btn:hover {
-  background:var(--yellow-light);
-  border-color:var(--yellow-light);
+  background:var(--red-light);
+  border-color:var(--red-light);
   transform:translateY(-1px);
 }
 
@@ -200,8 +200,8 @@ input::placeholder {color:#777}
 
 .btn.secondary:hover {
   background:#2b2c30;
-  border-color:var(--yellow);
-  color:var(--yellow);
+  border-color:var(--red);
+  color:var(--red-light);
 }
 
 .btn.small {padding:10px 13px;font-size:10px}
@@ -221,7 +221,7 @@ input::placeholder {color:#777}
   left:0;
   width:100%;
   height:3px;
-  background:linear-gradient(90deg,transparent,var(--yellow),transparent);
+  background:linear-gradient(90deg,transparent,var(--red),transparent);
 }
 
 .login-box h2 {margin-top:12px}
@@ -246,7 +246,7 @@ input::placeholder {color:#777}
 .recruitment-panel {
   position:relative;
   overflow:hidden;
-  border-color:rgba(245,196,0,.28);
+  border-color:rgba(229,9,20,.3);
 }
 
 .recruitment-panel:before {
@@ -257,7 +257,7 @@ input::placeholder {color:#777}
   right:-65px;
   top:-90px;
   border-radius:50%;
-  background:rgba(245,196,0,.06);
+  background:rgba(229,9,20,.08);
   pointer-events:none;
 }
 
@@ -355,7 +355,7 @@ input::placeholder {color:#777}
 }
 
 .stat:hover {
-  border-color:rgba(245,196,0,.55);
+  border-color:rgba(229,9,20,.6);
   transform:translateY(-3px);
 }
 
@@ -367,7 +367,7 @@ input::placeholder {color:#777}
   width:90px;
   height:90px;
   border-radius:50%;
-  background:rgba(245,196,0,.055);
+  background:rgba(229,9,20,.07);
 }
 
 .stat small {
@@ -385,7 +385,7 @@ input::placeholder {color:#777}
   font-weight:1000;
 }
 
-.stat.red strong {color:var(--yellow)}
+.stat.red strong {color:var(--red)}
 
 /* LISTA */
 
@@ -424,7 +424,7 @@ input::placeholder {color:#777}
   transition:.2s;
 }
 
-.application-card:hover {border-color:#55504a}
+.application-card:hover {border-color:#555}
 
 .card-head {
   padding:19px;
@@ -517,7 +517,7 @@ input::placeholder {color:#777}
 
 .answer label {
   display:block;
-  color:var(--yellow);
+  color:var(--red);
   font-size:9px;
   font-weight:1000;
   letter-spacing:1px;
@@ -534,15 +534,15 @@ input::placeholder {color:#777}
   overflow-wrap:anywhere;
 }
 
-/* INDICADOR DE TEXTO */
+/* INDICADOR EXPERIMENTAL DE TEXTO */
 
 .ai-box {
   border:1px solid #45413a;
-  border-left:3px solid var(--yellow);
+  border-left:3px solid var(--red);
   border-radius:10px;
   padding:18px;
   margin-bottom:19px;
-  background:linear-gradient(120deg,#1b1a16,#141414);
+  background:linear-gradient(120deg,#211416,#141414);
 }
 
 .ai-box h3 {
@@ -628,16 +628,16 @@ input::placeholder {color:#777}
 <body>
 
 <header class="topbar">
-  <a class="brand maresia-brand" href="/">
-    <span class="brand-symbol">M</span>
-    <span class="brand-name">MARESIA<small>ROLEPLAY</small></span>
+  <a class="brand" href="/">
+    <span class="brand-symbol">S</span>
+    <span class="brand-name">SANTA<small>ROLEPLAY</small></span>
   </a>
   <a href="/">VOLTAR AO SITE ↗</a>
 </header>
 
 <main class="admin-wrap">
 
-  <div class="eyebrow">MARESIA ROLEPLAY • ÁREA RESTRITA</div>
+  <div class="eyebrow">SANTA ROLEPLAY • ÁREA RESTRITA</div>
   <h1>PAINEL <span>STAFF</span></h1>
   <p class="subtitle">Central oficial de gerenciamento e avaliação de candidaturas.</p>
 
@@ -655,8 +655,6 @@ input::placeholder {color:#777}
   </section>
 
   <section id="dashboard" class="hidden">
-
-    <!-- CONTROLE DE ABERTURA E FECHAMENTO -->
 
     <section class="panel recruitment-panel">
       <div class="recruitment-content">
@@ -742,7 +740,7 @@ input::placeholder {color:#777}
   </section>
 
   <p class="footer-note">
-    MARESIA RP • PAINEL ADMINISTRATIVO<br>
+    SANTA RP • PAINEL ADMINISTRATIVO<br>
     ACESSO EXCLUSIVO À EQUIPE AUTORIZADA
   </p>
 
